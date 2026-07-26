@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { MessageSquare, CheckCircle2, Clock, AlertTriangle, IndianRupee } from 'lucide-react';
+import { MessageSquare, CheckCircle2, Clock, AlertTriangle, IndianRupee, Download } from 'lucide-react';
+import { exportUdhaarToCsv } from '../utils/exportUtils';
 
 interface UdhaarEntry {
   id: string;
@@ -83,6 +84,9 @@ export const UdhaarLedger: React.FC = () => {
             <div className="card-subtitle">Track customer credit balances and send WhatsApp payment reminders</div>
           </div>
           <div style={{ display: 'flex', gap: '.4rem', alignItems: 'center' }}>
+            <button className="btn btn-ghost btn-sm" onClick={() => exportUdhaarToCsv(entries)} style={{ fontSize: 'var(--text-xs)' }}>
+              <Download size={13} color="var(--color-primary)" /> Export CSV
+            </button>
             {overdueCount > 0 && (
               <span className="badge badge-danger"><AlertTriangle size={10} /> {overdueCount} overdue</span>
             )}

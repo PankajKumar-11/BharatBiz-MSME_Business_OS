@@ -1,6 +1,7 @@
 import React from 'react';
-import { History, X, MessageSquare, Printer, CheckCircle2 } from 'lucide-react';
+import { History, X, MessageSquare, Printer, CheckCircle2, Download } from 'lucide-react';
 import { CartItem } from '../types/bharat';
+import { exportSalesToCsv } from '../utils/exportUtils';
 
 export interface CompletedBillRecord {
   id: string;
@@ -49,13 +50,20 @@ Payment Mode: ${bill.paymentMode}
         <div className="modal-header">
           <div>
             <h3 style={{ fontSize: '1.05rem', fontWeight: 700, color: 'var(--color-ink)', display: 'flex', alignItems: 'center', gap: '.45rem' }}>
-              <History size={18} color="var(--color-primary)" /> Today's Sales History (हालिया बिल)
+              <History size={18} color="var(--color-primary)" /> Today's Sales History (आज के बिल)
             </h3>
             <p style={{ fontSize: '.78rem', color: 'var(--color-ink-muted)', marginTop: '.15rem' }}>
-              List of all completed bills generated today with instant WhatsApp re-send option
+              All completed bills recorded today with automatic tax reconciliation
             </p>
           </div>
-          <button onClick={onClose} className="btn btn-ghost btn-sm"><X size={15} /></button>
+          <div style={{ display: 'flex', gap: '.4rem', alignItems: 'center' }}>
+            {recentBills.length > 0 && (
+              <button className="btn btn-ghost btn-sm" onClick={() => exportSalesToCsv(recentBills)} style={{ fontSize: 'var(--text-xs)' }}>
+                <Download size={13} color="var(--color-primary)" /> Export CSV
+              </button>
+            )}
+            <button onClick={onClose} className="btn btn-ghost btn-sm"><X size={15} /></button>
+          </div>
         </div>
 
         <div className="modal-body" style={{ padding: '1rem 1.25rem', maxHeight: '380px', overflowY: 'auto' }}>

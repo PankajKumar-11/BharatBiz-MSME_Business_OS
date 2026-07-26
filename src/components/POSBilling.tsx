@@ -6,6 +6,7 @@ import { InventoryItem } from '../data/inventoryData';
 import { UpiQrModal } from './UpiQrModal';
 import { PrintReceiptModal } from './PrintReceiptModal';
 import { CompletedBillRecord } from './RecentBillsModal';
+import { soundEffects } from '../utils/soundEffects';
 import confetti from 'canvas-confetti';
 
 interface POSBillingProps {
@@ -92,6 +93,7 @@ export const POSBilling: React.FC<POSBillingProps> = ({
 
   const handleConfirmThermalPrintComplete = () => {
     recordCurrentBillHistory(payment);
+    soundEffects.playSuccessChime();
     confetti({ particleCount: 60, spread: 55, origin: { y: .65 } });
     setSentMsg(t('Sale recorded & tax invoice printed! 🧾', 'बिक्री पूरी हुई और रसीद प्रिंट हो गई! 🧾'));
     setTimeout(() => {
@@ -130,6 +132,7 @@ UPI      : 9876543210@paytm
     window.open(waUrl, '_blank');
 
     recordCurrentBillHistory(payment);
+    soundEffects.playSuccessChime();
     confetti({ particleCount: 70, spread: 60, origin: { y: .65 } });
     setSentMsg(t(`GST Invoice sent to WhatsApp +91-${phone}!`, `व्हाट्सएप +91-${phone} पर बिल भेजा गया!`));
     setTimeout(() => {
@@ -141,6 +144,7 @@ UPI      : 9876543210@paytm
 
   const handleUpiSuccess = () => {
     recordCurrentBillHistory('UPI');
+    soundEffects.playSuccessChime();
     confetti({ particleCount: 80, spread: 65, origin: { y: .65 } });
     setSentMsg(t('UPI Payment Verified! Invoice recorded ✓', 'UPI भुगतान सत्यापित! बिल बन गया ✓'));
     setTimeout(() => {
@@ -202,7 +206,10 @@ UPI      : 9876543210@paytm
 
               return (
                 <button key={item.id}
-                  onClick={() => onAddItem(item)}
+                  onClick={() => {
+                    soundEffects.playBeep();
+                    onAddItem(item);
+                  }}
                   disabled={isMaxStockReached}
                   style={{
                     background: isMaxStockReached ? 'var(--color-surface-sub)' : 'var(--color-surface)',
