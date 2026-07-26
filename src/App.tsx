@@ -166,6 +166,7 @@ export function App() {
             language={language}
             cartCount={cartItems.length}
             unreadNotificationsCount={unreadCount}
+            onToggleLanguage={() => setLanguage(l => l === 'HI' ? 'EN' : 'HI')}
             onOpenAgentLogs={() => setIsAgentLogsOpen(true)}
             onOpenNotifications={() => setIsNotificationsOpen(true)}
           />

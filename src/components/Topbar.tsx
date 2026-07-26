@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { Bell, Terminal } from 'lucide-react';
+import { Bell, Terminal, Globe } from 'lucide-react';
 
 interface TopbarProps {
   activeTab: string;
   language: 'HI' | 'EN';
   cartCount: number;
   unreadNotificationsCount: number;
+  onToggleLanguage: () => void;
   onOpenAgentLogs: () => void;
   onOpenNotifications: () => void;
 }
@@ -23,6 +24,7 @@ export const Topbar: React.FC<TopbarProps> = ({
   language,
   cartCount,
   unreadNotificationsCount,
+  onToggleLanguage,
   onOpenAgentLogs,
   onOpenNotifications,
 }) => {
@@ -49,10 +51,32 @@ export const Topbar: React.FC<TopbarProps> = ({
       </div>
 
       <div className="topbar-actions">
+        {/* Language Toggle Button (Visible on Mobile & Desktop) */}
+        <button
+          onClick={onToggleLanguage}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '.3rem',
+            padding: '.28rem .65rem',
+            borderRadius: 'var(--r-full)',
+            fontSize: 'var(--text-xs)',
+            fontWeight: 700,
+            border: '1px solid var(--color-border)',
+            background: 'var(--color-surface)',
+            color: 'var(--color-ink)',
+            cursor: 'pointer',
+          }}
+          title="Switch Language (भाषा बदलें)"
+        >
+          <Globe size={12} color="var(--color-primary)" />
+          <span>{language === 'HI' ? 'English' : 'हिंदी'}</span>
+        </button>
+
         {/* Offline / Online indicator */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '.35rem', padding: '.28rem .65rem', borderRadius: 'var(--r-full)', fontSize: 'var(--text-xs)', fontWeight: 700, border: '1px solid', background: isOnline ? 'var(--color-success-tint)' : 'var(--color-danger-tint)', borderColor: isOnline ? 'rgba(62,139,92,.2)' : 'rgba(212,87,63,.2)', color: isOnline ? 'var(--color-success)' : 'var(--color-danger)' }}>
           <span style={{ width: 7, height: 7, borderRadius: '50%', background: 'currentColor', display: 'inline-block' }} />
-          {isOnline ? 'Synced' : '2 bills queued — offline'}
+          {isOnline ? 'Synced' : 'Offline'}
         </div>
 
         {/* Agent Logs Trigger */}
@@ -74,12 +98,12 @@ export const Topbar: React.FC<TopbarProps> = ({
           title="Click to view AI Agent Execution Logs"
         >
           <Terminal size={12} color="var(--color-primary)" />
-          <span>Agent Logs (4)</span>
+          <span>Logs</span>
         </button>
 
         {activeTab === 'pos' && cartCount > 0 && (
           <div style={{ display: 'flex', alignItems: 'center', gap: '.4rem', padding: '.3rem .7rem', background: 'var(--color-primary-tint)', border: '1px solid rgba(15,107,92,.2)', borderRadius: 'var(--r-full)', fontSize: 'var(--text-xs)', fontWeight: 700, color: 'var(--color-primary)' }}>
-            🛒 {cartCount} {cartCount === 1 ? 'item' : 'items'}
+            🛒 {cartCount}
           </div>
         )}
 
@@ -114,10 +138,6 @@ export const Topbar: React.FC<TopbarProps> = ({
             </span>
           )}
         </button>
-
-        <div style={{ width: '30px', height: '30px', borderRadius: '50%', background: 'var(--color-primary)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: 'var(--text-sm)', fontFamily: 'var(--font-display)' }}>
-          G
-        </div>
       </div>
     </div>
   );
