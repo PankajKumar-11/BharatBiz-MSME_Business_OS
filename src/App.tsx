@@ -171,6 +171,8 @@ export function App() {
             onOpenNotifications={() => setIsNotificationsOpen(true)}
             onOpenOcrModal={() => setIsOcrOpen(true)}
             onOpenVoiceModal={() => setIsVoiceOpen(true)}
+            onOpenSettingsModal={() => setIsSettingsOpen(true)}
+            onOpenHelpModal={() => setIsHelpOpen(true)}
           />
 
           <div className="page-content">

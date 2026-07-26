@@ -363,16 +363,8 @@ button { font-family: var(--font-body); cursor: pointer; }
     width: 100%;
   }
 
-  .store-chip, .sidebar-tagline, .nav-label, .sidebar-bottom {
+  .store-chip, .sidebar-tagline, .nav-label, .sidebar-actions, .sidebar-bottom {
     display: none;
-  }
-
-  .sidebar-actions {
-    display: flex;
-    flex-direction: row;
-    padding: 0;
-    margin: 0;
-    gap: .25rem;
   }
 
   /* Row 2: Scrollable Navigation Tabs */
@@ -385,28 +377,32 @@ button { font-family: var(--font-body); cursor: pointer; }
     border-top: 1px solid rgba(255,255,255,.12);
     gap: .3rem;
     width: 100%;
+    -webkit-overflow-scrolling: touch;
   }
 
   .nav-item {
     white-space: nowrap;
-    padding: .35rem .65rem;
+    padding: .4rem .75rem;
     font-size: var(--text-xs);
     flex-shrink: 0;
     width: auto;
   }
 
+  /* Clean 1-Row Topbar on Mobile */
   .topbar {
-    padding: .5rem .75rem;
+    padding: .5rem .85rem;
     height: auto;
     min-height: auto;
-    flex-direction: column;
-    align-items: flex-start;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
     gap: .4rem;
   }
 
   .topbar-title {
-    font-size: var(--text-base);
-    line-height: 1.25;
+    font-size: var(--text-sm);
+    font-weight: 700;
+    line-height: 1.2;
   }
 
   .topbar-subtitle {
@@ -414,10 +410,14 @@ button { font-family: var(--font-body); cursor: pointer; }
   }
 
   .topbar-actions {
-    width: 100%;
-    justify-content: space-between;
-    gap: .4rem;
-    flex-wrap: wrap;
+    width: auto;
+    justify-content: flex-end;
+    gap: .3rem;
+    flex-wrap: nowrap;
+  }
+
+  .btn-label-desktop {
+    display: none;
   }
 
   .page-content {
@@ -462,15 +462,24 @@ button { font-family: var(--font-body); cursor: pointer; }
     max-width: 95vw !important;
     margin: .5rem;
   }
+
+  .mobile-topbar-btn {
+    display: flex;
+  }
+}
+
+@media (min-width: 769px) {
+  .btn-label-desktop {
+    display: inline;
+  }
+  .mobile-topbar-btn {
+    display: none;
+  }
 }
 
 @media (max-width: 480px) {
   .layout-analytics-metrics {
     grid-template-columns: 1fr;
-  }
-  
-  .sidebar-actions {
-    display: none;
   }
 }
 
