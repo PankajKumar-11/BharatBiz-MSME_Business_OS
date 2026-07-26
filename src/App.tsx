@@ -12,7 +12,8 @@ import { AddItemModal } from './components/AddItemModal';
 import { RecentBillsModal, CompletedBillRecord } from './components/RecentBillsModal';
 import { SettingsModal } from './components/SettingsModal';
 import { HelpModal } from './components/HelpModal';
-import { AgentLogDrawer } from './components/AgentLogDrawer';
+import { AgentLogModal } from './components/AgentLogModal';
+import { ToastProvider } from './components/ToastManager';
 import { CartItem } from './types/bharat';
 import { CENTRAL_INVENTORY, InventoryItem } from './data/inventoryData';
 
@@ -25,6 +26,7 @@ export function App() {
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isHelpOpen, setIsHelpOpen] = useState(false);
+  const [isAgentLogsOpen, setIsAgentLogsOpen] = useState(false);
 
   // Store Settings State with LocalStorage persistence
   const [storeSettings, setStoreSettings] = useState(() => {
@@ -134,70 +136,77 @@ export function App() {
   };
 
   return (
-    <div className="app-shell">
-      <Sidebar
-        language={language}
-        onToggleLanguage={() => setLanguage(l => l === 'HI' ? 'EN' : 'HI')}
-        onOpenOcrModal={() => setIsOcrOpen(true)}
-        onOpenVoiceModal={() => setIsVoiceOpen(true)}
-        onOpenSettingsModal={() => setIsSettingsOpen(true)}
-        onOpenHelpModal={() => setIsHelpOpen(true)}
-        activeTab={activeTab}
-        onSelectTab={setActiveTab}
-        storeName={storeSettings.storeName}
-        gstin={storeSettings.gstin}
-      />
+    <ToastProvider>
+      <div className="app-shell">
+        <Sidebar
+          language={language}
+          onToggleLanguage={() => setLanguage(l => l === 'HI' ? 'EN' : 'HI')}
+          onOpenOcrModal={() => setIsOcrOpen(true)}
+          onOpenVoiceModal={() => setIsVoiceOpen(true)}
+          onOpenSettingsModal={() => setIsSettingsOpen(true)}
+          onOpenHelpModal={() => setIsHelpOpen(true)}
+          activeTab={activeTab}
+          onSelectTab={setActiveTab}
+          storeName={storeSettings.storeName}
+          gstin={storeSettings.gstin}
+        />
 
-      <div className="main-area">
-        <Topbar activeTab={activeTab} language={language} cartCount={cartItems.length} />
+        <div className="main-area">
+          <Topbar
+            activeTab={activeTab}
+            language={language}
+            cartCount={cartItems.length}
+            onOpenAgentLogs={() => setIsAgentLogsOpen(true)}
+          />
 
-        <div className="page-content">
-          {activeTab === 'pos' && (
-            <div className="pos-tab-container">
-              <POSBilling
-                language={language}
+          <div className="page-content">
+            {activeTab === 'pos' && (
+              <div className="pos-tab-container">
+                <POSBilling
+                  language={language}
+                  catalogItems={catalogItems}
+                  cartItems={cartItems}
+                  onUpdateQty={handleUpdateQty}
+                  onRemoveItem={id => setCartItems(prev => prev.filter(i => i.id !== id))}
+                  onAddItem={handleAddItem}
+                  onClearCart={() => setCartItems([])}
+                  onOpenAddItemModal={() => setIsAddItemOpen(true)}
+                  onOpenHistoryModal={() => setIsHistoryOpen(true)}
+                  onRecordCompletedBill={handleRecordCompletedBill}
+                  recentBillsCount={recentBills.length}
+                />
+              </div>
+            )}
+            {activeTab === 'inventory'  && (
+              <InventoryManager
                 catalogItems={catalogItems}
-                cartItems={cartItems}
-                onUpdateQty={handleUpdateQty}
-                onRemoveItem={id => setCartItems(prev => prev.filter(i => i.id !== id))}
-                onAddItem={handleAddItem}
-                onClearCart={() => setCartItems([])}
                 onOpenAddItemModal={() => setIsAddItemOpen(true)}
-                onOpenHistoryModal={() => setIsHistoryOpen(true)}
-                onRecordCompletedBill={handleRecordCompletedBill}
-                recentBillsCount={recentBills.length}
               />
-            </div>
-          )}
-          {activeTab === 'inventory'  && (
-            <InventoryManager
-              catalogItems={catalogItems}
-              onOpenAddItemModal={() => setIsAddItemOpen(true)}
-            />
-          )}
-          {activeTab === 'gst-audit'  && <GSTAuditPanel />}
-          {activeTab === 'analytics'  && <AnalyticsOverview />}
-          {activeTab === 'udhaar'     && <UdhaarLedger />}
+            )}
+            {activeTab === 'gst-audit'  && <GSTAuditPanel />}
+            {activeTab === 'analytics'  && <AnalyticsOverview />}
+            {activeTab === 'udhaar'     && <UdhaarLedger />}
+          </div>
         </div>
+
+        <ReceiptScanner isOpen={isOcrOpen} onClose={() => setIsOcrOpen(false)} onApplyOcrItems={handleApplyImportedItems} />
+        <VoiceBillingModal isOpen={isVoiceOpen} onClose={() => setIsVoiceOpen(false)} onApplyVoiceItems={handleApplyImportedItems} />
+        <AddItemModal isOpen={isAddItemOpen} onClose={() => setIsAddItemOpen(false)} onAddNewItem={handleAddNewCatalogItem} />
+        <RecentBillsModal isOpen={isHistoryOpen} onClose={() => setIsHistoryOpen(false)} recentBills={recentBills} />
+
+        <SettingsModal
+          isOpen={isSettingsOpen}
+          onClose={() => setIsSettingsOpen(false)}
+          storeName={storeSettings.storeName}
+          gstin={storeSettings.gstin}
+          phone={storeSettings.phone}
+          upiId={storeSettings.upiId}
+          onSaveSettings={setStoreSettings}
+        />
+
+        <HelpModal isOpen={isHelpOpen} onClose={() => setIsHelpOpen(false)} />
+        <AgentLogModal isOpen={isAgentLogsOpen} onClose={() => setIsAgentLogsOpen(false)} />
       </div>
-
-      <ReceiptScanner isOpen={isOcrOpen} onClose={() => setIsOcrOpen(false)} onApplyOcrItems={handleApplyImportedItems} />
-      <VoiceBillingModal isOpen={isVoiceOpen} onClose={() => setIsVoiceOpen(false)} onApplyVoiceItems={handleApplyImportedItems} />
-      <AddItemModal isOpen={isAddItemOpen} onClose={() => setIsAddItemOpen(false)} onAddNewItem={handleAddNewCatalogItem} />
-      <RecentBillsModal isOpen={isHistoryOpen} onClose={() => setIsHistoryOpen(false)} recentBills={recentBills} />
-
-      <SettingsModal
-        isOpen={isSettingsOpen}
-        onClose={() => setIsSettingsOpen(false)}
-        storeName={storeSettings.storeName}
-        gstin={storeSettings.gstin}
-        phone={storeSettings.phone}
-        upiId={storeSettings.upiId}
-        onSaveSettings={setStoreSettings}
-      />
-
-      <HelpModal isOpen={isHelpOpen} onClose={() => setIsHelpOpen(false)} />
-      <AgentLogDrawer />
-    </div>
+    </ToastProvider>
   );
 }

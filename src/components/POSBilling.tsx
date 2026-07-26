@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { Search, Plus, Trash2, MessageSquare, CheckCircle2, ShoppingCart, Printer, AlertTriangle, PackagePlus, QrCode, History } from 'lucide-react';
+import { Search, Plus, Trash2, MessageSquare, CheckCircle2, ShoppingCart, Printer, AlertTriangle, PackagePlus, QrCode, History, Tag } from 'lucide-react';
 import { CartItem } from '../types/bharat';
 import { calculateGstBreakdown } from '../services/gstAgent';
 import { InventoryItem } from '../data/inventoryData';
@@ -24,7 +24,6 @@ interface POSBillingProps {
 
 const CATEGORIES = ['All', 'Groceries', 'Oils', 'Dairy', 'Beverages', 'Detergents', 'Snacks', 'Personal Care', 'Spices & Condiments'];
 
-/* GST badge — danger for high slabs, gray for exempt, primary for standard */
 const gstBadge = (rate: number) => {
   if (rate === 0)  return 'badge-gray';
   if (rate >= 18)  return 'badge-danger';
@@ -48,6 +47,7 @@ export const POSBilling: React.FC<POSBillingProps> = ({
   const [activeCat,     setActiveCat]     = useState('All');
   const [phone,         setPhone]         = useState('9876543210');
   const [payment,       setPayment]       = useState<'UPI' | 'CASH' | 'UDHAAR'>('UPI');
+  const [discount,      setDiscount]      = useState<number>(0);
   const [sentMsg,       setSentMsg]       = useState<string | null>(null);
   const [isUpiQrOpen,   setIsUpiQrOpen]   = useState(false);
   const [isPrintOpen,   setIsPrintOpen]   = useState(false);
@@ -62,26 +62,29 @@ export const POSBilling: React.FC<POSBillingProps> = ({
 
   const subtotal = cartItems.reduce((s, i) => s + i.price * i.qty, 0);
   const gst = calculateGstBreakdown(subtotal, cartItems);
+
+  // Discount & Auto Round-off calculation
+  const rawTotal = Math.max(0, gst.grandTotal - discount);
+  const roundedGrandTotal = Math.round(rawTotal);
+  const roundOffDifference = (roundedGrandTotal - rawTotal).toFixed(2);
+
   const t = (en: string, hi: string) => language === 'HI' ? hi : en;
 
-  // Complete sale helper & history recorder
   const recordCurrentBillHistory = (paymentModeUsed: 'UPI' | 'CASH' | 'UDHAAR') => {
     const newRecord: CompletedBillRecord = {
       id: `bill-${Date.now()}`,
       invoiceNo: currentInvoice,
       timestamp: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
       items: [...cartItems],
-      grandTotal: gst.grandTotal,
+      grandTotal: roundedGrandTotal,
       paymentMode: paymentModeUsed,
       phone: phone || '9876543210',
     };
     onRecordCompletedBill(newRecord);
-    // Generate next invoice number
     const invNum = parseInt(currentInvoice.split('-')[2], 10) + 1;
     setCurrentInvoice(`INV-2026-0${invNum}`);
   };
 
-  // Option 1: Complete Quick Sale (Opens Thermal Receipt Preview)
   const openThermalPrintModal = () => {
     if (!cartItems.length) return;
     setIsPrintOpen(true);
@@ -94,10 +97,10 @@ export const POSBilling: React.FC<POSBillingProps> = ({
     setTimeout(() => {
       onClearCart();
       setSentMsg(null);
+      setDiscount(0);
     }, 2500);
   };
 
-  // Option 2: Send WhatsApp Bill
   const sendWhatsAppBill = () => {
     if (!cartItems.length) return;
 
@@ -113,9 +116,10 @@ ${currentInvoice} | ${new Date().toLocaleDateString('en-IN')}
 ${lines}
 ─────────────────────
 Subtotal : ₹${subtotal.toFixed(2)}
+Discount : -₹${discount}
 CGST 9%  : ₹${gst.cgst.toFixed(2)}
 SGST 9%  : ₹${gst.sgst.toFixed(2)}
-*Grand Total: ₹${gst.grandTotal.toFixed(2)}*
+*Grand Total: ₹${roundedGrandTotal.toFixed(2)}*
 ─────────────────────
 Payment  : ${payment}
 UPI      : 9876543210@paytm
@@ -131,6 +135,7 @@ UPI      : 9876543210@paytm
     setTimeout(() => {
       onClearCart();
       setSentMsg(null);
+      setDiscount(0);
     }, 3000);
   };
 
@@ -141,6 +146,7 @@ UPI      : 9876543210@paytm
     setTimeout(() => {
       onClearCart();
       setSentMsg(null);
+      setDiscount(0);
     }, 3000);
   };
 
@@ -196,16 +202,6 @@ UPI      : 9876543210@paytm
                 <button key={item.id}
                   onClick={() => onAddItem(item)}
                   disabled={isMaxStockReached}
-                  onMouseEnter={e => {
-                    if (!isMaxStockReached) {
-                      (e.currentTarget as HTMLElement).style.borderColor = 'var(--color-border-focus)';
-                      (e.currentTarget as HTMLElement).style.boxShadow = 'var(--shadow-md)';
-                    }
-                  }}
-                  onMouseLeave={e => {
-                    (e.currentTarget as HTMLElement).style.borderColor = 'transparent';
-                    (e.currentTarget as HTMLElement).style.boxShadow = 'none';
-                  }}
                   style={{
                     background: isMaxStockReached ? 'var(--color-surface-sub)' : 'var(--color-surface)',
                     border: '1px solid transparent',
@@ -315,7 +311,7 @@ UPI      : 9876543210@paytm
 
         {/* Totals footer */}
         <div style={{ borderTop: '1px solid var(--color-border)', padding: '.8rem .9rem', background: 'var(--color-surface-sub)' }}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '.28rem', fontSize: 'var(--text-xs)', marginBottom: '.6rem' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '.28rem', fontSize: 'var(--text-xs)', marginBottom: '.5rem' }}>
             {[
               { label: t('Subtotal', 'उप-कुल'),    val: `₹${subtotal.toFixed(2)}` },
               { label: 'CGST (9%)',                  val: `₹${gst.cgst.toFixed(2)}` },
@@ -326,10 +322,39 @@ UPI      : 9876543210@paytm
                 <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 600 }}>{r.val}</span>
               </div>
             ))}
-            <div className="divider" />
-            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <span style={{ fontWeight: 700, color: 'var(--color-ink)' }}>{t('Grand Total', 'कुल देय राशि')}</span>
-              <span style={{ fontFamily: 'var(--font-mono)', fontSize: 'var(--text-base)', fontWeight: 700, color: 'var(--color-success)' }}>₹{gst.grandTotal.toFixed(2)}</span>
+
+            {/* Quick Discount & Round off */}
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', margin: '.2rem 0' }}>
+              <span style={{ display: 'flex', alignItems: 'center', gap: '.25rem', color: 'var(--color-ink-muted)' }}>
+                <Tag size={12} color="var(--color-primary)" /> Discount (छूट)
+              </span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '.3rem' }}>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: 'var(--text-xs)' }}>-₹</span>
+                <input
+                  type="number"
+                  min="0"
+                  style={{ width: '60px', padding: '.15rem .35rem', fontSize: 'var(--text-xs)', fontFamily: 'var(--font-mono)', border: '1px solid var(--color-border)', borderRadius: 'var(--r-sm)', outline: 'none' }}
+                  value={discount || ''}
+                  onChange={e => setDiscount(Math.max(0, parseFloat(e.target.value) || 0))}
+                  placeholder="0"
+                />
+              </div>
+            </div>
+
+            <div className="divider" style={{ margin: '.3rem 0' }} />
+
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div>
+                <span style={{ fontWeight: 700, color: 'var(--color-ink)' }}>{t('Grand Total', 'कुल देय राशि')}</span>
+                {Number(roundOffDifference) !== 0 && (
+                  <span style={{ fontSize: '.65rem', color: 'var(--color-ink-dim)', display: 'block', fontFamily: 'var(--font-mono)' }}>
+                    Round-off: {Number(roundOffDifference) > 0 ? `+₹${roundOffDifference}` : `-₹${Math.abs(Number(roundOffDifference)).toFixed(2)}`}
+                  </span>
+                )}
+              </div>
+              <span style={{ fontFamily: 'var(--font-mono)', fontSize: 'var(--text-lg)', fontWeight: 800, color: 'var(--color-success)' }}>
+                ₹{roundedGrandTotal.toFixed(2)}
+              </span>
             </div>
           </div>
 
@@ -365,11 +390,9 @@ UPI      : 9876543210@paytm
 
           {/* Dual Checkout Options */}
           <div style={{ display: 'flex', gap: '.4rem' }}>
-            {/* Standard Quick Checkout */}
             <button className="btn btn-primary" onClick={openThermalPrintModal} disabled={!cartItems.length} style={{ flex: 1, justifyContent: 'center' }}>
               <Printer size={15} /> {t('Print & Save', 'प्रिंट & सेव')}
             </button>
-            {/* WhatsApp Digital Bill */}
             <button className="btn btn-success" onClick={sendWhatsAppBill} disabled={!cartItems.length} style={{ flex: 1, justifyContent: 'center' }}>
               <MessageSquare size={15} /> {t('WhatsApp Bill', 'व्हाट्सएप बिल')}
             </button>
@@ -381,7 +404,7 @@ UPI      : 9876543210@paytm
       <UpiQrModal
         isOpen={isUpiQrOpen}
         onClose={() => setIsUpiQrOpen(false)}
-        grandTotal={gst.grandTotal}
+        grandTotal={roundedGrandTotal}
         onPaymentSuccess={handleUpiSuccess}
       />
 

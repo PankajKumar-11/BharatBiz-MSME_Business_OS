@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { Bell } from 'lucide-react';
+import { Bell, Terminal } from 'lucide-react';
 
 interface TopbarProps {
   activeTab: string;
   language: 'HI' | 'EN';
   cartCount: number;
+  onOpenAgentLogs: () => void;
 }
 
 const PAGE_META: Record<string, { en: string; hi: string; subEN: string; subHI: string }> = {
@@ -15,7 +16,7 @@ const PAGE_META: Record<string, { en: string; hi: string; subEN: string; subHI: 
   udhaar:      { en: 'Udhaar Ledger — Credit Management',        hi: 'उधार खाता — क्रेडिट प्रबंधन',   subEN: 'Track customer dues and send WhatsApp payment reminders',         subHI: 'ग्राहक बकाया ट्रैक करें और व्हाट्सएप रिमाइंडर भेजें' },
 };
 
-export const Topbar: React.FC<TopbarProps> = ({ activeTab, language, cartCount }) => {
+export const Topbar: React.FC<TopbarProps> = ({ activeTab, language, cartCount, onOpenAgentLogs }) => {
   const meta = PAGE_META[activeTab] ?? PAGE_META.pos;
   const [isOnline, setIsOnline] = useState(navigator.onLine);
 
@@ -45,9 +46,31 @@ export const Topbar: React.FC<TopbarProps> = ({ activeTab, language, cartCount }
           {isOnline ? 'Synced' : '2 bills queued — offline'}
         </div>
 
+        {/* Agent Logs Trigger */}
+        <button
+          onClick={onOpenAgentLogs}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '.35rem',
+            padding: '.28rem .65rem',
+            borderRadius: 'var(--r-full)',
+            fontSize: 'var(--text-xs)',
+            fontWeight: 700,
+            border: '1px solid rgba(15,107,92,.2)',
+            background: 'var(--color-primary-tint)',
+            color: 'var(--color-primary)',
+            cursor: 'pointer',
+          }}
+          title="Click to view AI Agent Execution Logs"
+        >
+          <Terminal size={12} color="var(--color-primary)" />
+          <span>Agent Logs (4)</span>
+        </button>
+
         {activeTab === 'pos' && cartCount > 0 && (
           <div style={{ display: 'flex', alignItems: 'center', gap: '.4rem', padding: '.3rem .7rem', background: 'var(--color-primary-tint)', border: '1px solid rgba(15,107,92,.2)', borderRadius: 'var(--r-full)', fontSize: 'var(--text-xs)', fontWeight: 700, color: 'var(--color-primary)' }}>
-            🛒 {cartCount} {cartCount === 1 ? 'item' : 'items'} in bill
+            🛒 {cartCount} {cartCount === 1 ? 'item' : 'items'}
           </div>
         )}
         <button className="btn btn-ghost btn-sm"><Bell size={14} /></button>
@@ -55,7 +78,6 @@ export const Topbar: React.FC<TopbarProps> = ({ activeTab, language, cartCount }
           G
         </div>
       </div>
-
     </div>
   );
 };

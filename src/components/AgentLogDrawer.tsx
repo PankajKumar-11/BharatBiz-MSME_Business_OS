@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { Terminal, ChevronUp, ChevronDown, CheckCircle2, ShieldCheck, Sparkles, Camera, Mic } from 'lucide-react';
+import React, { useState } from 'react';
+import { Terminal, ChevronUp, ChevronDown } from 'lucide-react';
 
 export interface AgentLogEntry {
   id: string;
@@ -21,34 +21,30 @@ export const AgentLogDrawer: React.FC = () => {
   const [logs] = useState<AgentLogEntry[]>(INITIAL_LOGS);
 
   return (
-    <div style={{ position: 'fixed', bottom: 0, right: '2rem', zIndex: 150, width: '380px' }}>
+    <div style={{ position: 'fixed', bottom: '.5rem', right: '1.25rem', zIndex: 120, maxWidth: '340px' }}>
       {/* Toggle Bar */}
       <button
         onClick={() => setIsOpen(!isOpen)}
         style={{
-          width: '100%',
-          padding: '.5rem .85rem',
-          background: 'var(--color-ink)',
+          padding: '.35rem .75rem',
+          background: '#0F6B5C',
           color: '#FFFFFF',
-          borderTopLeftRadius: 'var(--r-md)',
-          borderTopRightRadius: 'var(--r-md)',
-          border: '1px solid rgba(255,255,255,.15)',
-          borderBottom: 'none',
+          borderRadius: 'var(--r-full)',
+          border: '1px solid rgba(255,255,255,.2)',
           display: 'flex',
           alignItems: 'center',
-          justifyContent: 'space-between',
+          gap: '.45rem',
           fontSize: 'var(--text-xs)',
           fontWeight: 700,
           cursor: 'pointer',
-          boxShadow: 'var(--shadow-xl)',
+          boxShadow: 'var(--shadow-md)',
+          marginLeft: 'auto',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '.45rem' }}>
-          <Terminal size={14} color="#4ade80" />
-          <span>AI Agent Execution Log ({logs.length})</span>
-          <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#4ade80', animation: 'agent-pulse 1.5s infinite', display: 'inline-block' }} />
-        </div>
-        {isOpen ? <ChevronDown size={14} /> : <ChevronUp size={14} />}
+        <Terminal size={13} color="#4ade80" />
+        <span>Agent Logs ({logs.length})</span>
+        <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#4ade80', animation: 'agent-pulse 1.5s infinite', display: 'inline-block' }} />
+        {isOpen ? <ChevronDown size={13} /> : <ChevronUp size={13} />}
       </button>
 
       {/* Log Body */}
@@ -56,12 +52,13 @@ export const AgentLogDrawer: React.FC = () => {
         <div
           className="fade-in"
           style={{
+            marginTop: '.4rem',
             background: '#0E1B18',
             color: '#E2E8F0',
             border: '1px solid rgba(255,255,255,.15)',
-            borderTop: 'none',
+            borderRadius: 'var(--r-md)',
             padding: '.75rem',
-            maxHeight: '260px',
+            maxHeight: '240px',
             overflowY: 'auto',
             fontFamily: 'var(--font-mono)',
             fontSize: '.7rem',

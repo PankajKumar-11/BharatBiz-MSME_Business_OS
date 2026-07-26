@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { MessageSquare, CheckCircle2, Clock, AlertTriangle, IndianRupee, Phone } from 'lucide-react';
+import { MessageSquare, CheckCircle2, Clock, AlertTriangle, IndianRupee } from 'lucide-react';
 
 interface UdhaarEntry {
   id: string;
@@ -89,7 +89,7 @@ export const UdhaarLedger: React.FC = () => {
           </div>
         </div>
 
-        <div style={{ flex: 1, overflowY: 'auto', padding: '1rem 1.15rem', display: 'flex', flexDirection: 'column', gap: '.55rem' }}>
+        <div style={{ flex: 1, overflowY: 'auto', padding: '.75rem .9rem', display: 'flex', flexDirection: 'column', gap: '.55rem' }}>
           {entries.map(entry => (
             <div
               key={entry.id}
@@ -97,31 +97,31 @@ export const UdhaarLedger: React.FC = () => {
               style={{
                 border: `1px solid ${entry.status === 'overdue' ? 'rgba(212,87,63,.2)' : 'var(--color-border)'}`,
                 borderRadius: 'var(--r-md)',
-                padding: '.85rem 1rem',
+                padding: '.85rem',
                 background: entry.status === 'overdue' ? 'rgba(212,87,63,.03)' : 'var(--color-surface)',
                 opacity: paidId === entry.id ? 0.4 : 1,
                 transition: 'opacity .4s',
               }}
             >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                <div style={{ display: 'flex', gap: '.75rem', alignItems: 'flex-start' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '.4rem' }}>
+                <div style={{ display: 'flex', gap: '.65rem', alignItems: 'flex-start', minWidth: 0 }}>
                   {/* Avatar */}
-                  <div style={{ width: 36, height: 36, borderRadius: '50%', background: 'var(--color-primary-tint)', border: '1px solid rgba(15,107,92,.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-display)', fontWeight: 700, color: 'var(--color-primary)', fontSize: 'var(--text-base)', flexShrink: 0 }}>
+                  <div style={{ width: 34, height: 34, borderRadius: '50%', background: 'var(--color-primary-tint)', border: '1px solid rgba(15,107,92,.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-display)', fontWeight: 700, color: 'var(--color-primary)', fontSize: 'var(--text-base)', flexShrink: 0 }}>
                     {entry.name[0]}
                   </div>
-                  <div>
-                    <div style={{ fontWeight: 700, color: 'var(--color-ink)', fontSize: 'var(--text-sm)' }}>{entry.name}</div>
-                    <div style={{ fontFamily: 'var(--font-mono)', fontSize: 'var(--text-xs)', color: 'var(--color-ink-dim)', marginTop: '.1rem', display: 'flex', gap: '.6rem' }}>
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{ fontWeight: 700, color: 'var(--color-ink)', fontSize: 'var(--text-sm)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{entry.name}</div>
+                    <div style={{ fontFamily: 'var(--font-mono)', fontSize: 'var(--text-xs)', color: 'var(--color-ink-dim)', marginTop: '.1rem', display: 'flex', gap: '.4rem', alignItems: 'center', flexWrap: 'wrap' }}>
                       <span>{entry.phone}</span>
                       <span>·</span>
-                      <Clock size={10} style={{ marginTop: '1px' }} />
+                      <Clock size={10} />
                       <span>{entry.daysSince}d ago</span>
                     </div>
-                    <div style={{ fontSize: 'var(--text-xs)', color: 'var(--color-ink-muted)', marginTop: '.25rem' }}>{entry.items}</div>
+                    <div style={{ fontSize: 'var(--text-xs)', color: 'var(--color-ink-muted)', marginTop: '.25rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{entry.items}</div>
                   </div>
                 </div>
 
-                <div style={{ textAlign: 'right', display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '.35rem' }}>
+                <div style={{ textAlign: 'right', display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '.3rem', flexShrink: 0 }}>
                   <span style={{ fontFamily: 'var(--font-mono)', fontSize: 'var(--text-lg)', fontWeight: 700, color: entry.status === 'overdue' ? 'var(--color-danger)' : 'var(--color-ink)' }}>
                     ₹{entry.balance.toLocaleString('en-IN')}
                   </span>
@@ -129,25 +129,23 @@ export const UdhaarLedger: React.FC = () => {
                 </div>
               </div>
 
-              {/* Actions */}
-              <div style={{ display: 'flex', gap: '.45rem', marginTop: '.75rem' }}>
-                {/* WhatsApp reminder — real deep link */}
+              {/* Actions — Responsive wrap */}
+              <div style={{ display: 'flex', gap: '.4rem', marginTop: '.75rem', flexWrap: 'wrap' }}>
                 <button
                   className="btn btn-success btn-sm"
                   onClick={() => sendReminder(entry)}
-                  style={{ flex: 1 }}
+                  style={{ flex: '1 1 140px', justifyContent: 'center' }}
                 >
-                  <MessageSquare size={13} /> Send WhatsApp Reminder
+                  <MessageSquare size={13} /> WhatsApp Reminder
                 </button>
-                {/* Mark paid */}
                 <button
                   className="btn btn-primary btn-sm"
                   onClick={() => markPaid(entry.id)}
                   disabled={paidId === entry.id}
-                  style={{ flex: 1 }}
+                  style={{ flex: '1 1 100px', justifyContent: 'center' }}
                 >
                   <CheckCircle2 size={13} />
-                  {paidId === entry.id ? 'Marking…' : 'Mark as Paid'}
+                  {paidId === entry.id ? 'Marking…' : 'Mark Paid'}
                 </button>
               </div>
             </div>
@@ -157,7 +155,7 @@ export const UdhaarLedger: React.FC = () => {
             <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: 'var(--color-ink-dim)', textAlign: 'center', padding: '3rem' }}>
               <CheckCircle2 size={38} style={{ marginBottom: '.75rem', opacity: .35, color: 'var(--color-success)' }} />
               <div style={{ fontSize: 'var(--text-base)', fontWeight: 600 }}>All dues cleared!</div>
-              <div style={{ fontSize: 'var(--text-sm)', marginTop: '.3rem' }}>No outstanding udhaar balances</div>
+              <div style={{ fontSize: 'var(--text-xs)', marginTop: '.3rem' }}>No outstanding udhaar balances</div>
             </div>
           )}
         </div>

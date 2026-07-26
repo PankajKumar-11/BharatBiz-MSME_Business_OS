@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Package, AlertTriangle, Send, CheckCircle2, RefreshCw, Sparkles, PackagePlus } from 'lucide-react';
+import React, { useState, useMemo } from 'react';
+import { Package, AlertTriangle, Send, CheckCircle2, RefreshCw, Sparkles, PackagePlus, Search, Filter } from 'lucide-react';
 import { SAMPLE_PURCHASE_ORDERS } from '../services/gstAgent';
 import { SupplierPurchaseOrder } from '../types/bharat';
 import { InventoryItem } from '../data/inventoryData';
@@ -13,6 +13,18 @@ export const InventoryManager: React.FC<InventoryManagerProps> = ({ catalogItems
   const [orders] = useState<SupplierPurchaseOrder[]>(SAMPLE_PURCHASE_ORDERS);
   const [isRunning, setIsRunning] = useState(false);
   const [done, setDone] = useState(false);
+  const [search, setSearch] = useState('');
+  const [showLowStockOnly, setShowLowStockOnly] = useState(false);
+
+  const filteredItems = useMemo(() => {
+    return catalogItems.filter(item => {
+      const matchesSearch = item.name.toLowerCase().includes(search.toLowerCase()) ||
+                            item.hsnCode.includes(search) ||
+                            (item.hindiName && item.hindiName.includes(search));
+      const matchesLowStock = showLowStockOnly ? item.isLowStock : true;
+      return matchesSearch && matchesLowStock;
+    });
+  }, [catalogItems, search, showLowStockOnly]);
 
   const runAgent = () => {
     setIsRunning(true);
@@ -31,11 +43,38 @@ export const InventoryManager: React.FC<InventoryManagerProps> = ({ catalogItems
             </div>
             <div className="card-subtitle">AI monitors stock levels and triggers auto-purchase orders when below threshold</div>
           </div>
-          <div style={{ display: 'flex', gap: '.5rem', alignItems: 'center' }}>
+          <div style={{ display: 'flex', gap: '.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
+            <div style={{ position: 'relative', width: '160px' }}>
+              <Search size={13} style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: 'var(--color-ink-dim)' }} />
+              <input
+                className="input"
+                value={search}
+                onChange={e => setSearch(e.target.value)}
+                placeholder="Search stock…"
+                style={{ paddingLeft: '2rem' }}
+              />
+            </div>
+            <button
+              onClick={() => setShowLowStockOnly(!showLowStockOnly)}
+              style={{
+                padding: '.3rem .65rem',
+                borderRadius: 'var(--r-sm)',
+                fontSize: 'var(--text-xs)',
+                fontWeight: 600,
+                border: `1px solid ${showLowStockOnly ? 'var(--color-danger)' : 'var(--color-border)'}`,
+                background: showLowStockOnly ? 'var(--color-danger-tint)' : 'transparent',
+                color: showLowStockOnly ? 'var(--color-danger)' : 'var(--color-ink-muted)',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '.3rem',
+              }}
+            >
+              <Filter size={11} /> Low Stock Only
+            </button>
             <button className="btn btn-ghost btn-sm" onClick={onOpenAddItemModal}>
               <PackagePlus size={13} /> Add Product
             </button>
-            {/* Run Reorder Agent — PRIMARY (agent action) */}
             <button className="btn btn-primary btn-sm" onClick={runAgent} disabled={isRunning}>
               {isRunning
                 ? <><RefreshCw size={12} className="spin" /> Scanning…</>
@@ -63,7 +102,7 @@ export const InventoryManager: React.FC<InventoryManagerProps> = ({ catalogItems
               </tr>
             </thead>
             <tbody>
-              {catalogItems.map((item) => (
+              {filteredItems.map((item) => (
                 <tr key={item.id}>
                   <td style={{ fontWeight: 600 }}>{item.name}</td>
                   <td className="mono"><span className="badge badge-gray">{item.hsnCode}</span></td>
@@ -111,7 +150,6 @@ export const InventoryManager: React.FC<InventoryManagerProps> = ({ catalogItems
             <div key={po.id} style={{ background: 'var(--color-primary-tint)', border: '1px solid rgba(15,107,92,.2)', borderRadius: 'var(--r-md)', padding: '.9rem' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '.35rem' }}>
                 <span style={{ fontWeight: 700, color: 'var(--color-primary)', fontSize: 'var(--text-sm)' }}>{po.supplierName}</span>
-                {/* DISPATCHED/CONFIRMED → primary (agent-process state) */}
                 <span className="badge badge-primary">{po.status}</span>
               </div>
               <div style={{ fontWeight: 600, color: 'var(--color-ink)', fontSize: 'var(--text-sm)', marginBottom: '.3rem' }}>
@@ -119,7 +157,6 @@ export const InventoryManager: React.FC<InventoryManagerProps> = ({ catalogItems
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'var(--text-xs)' }}>
                 <span style={{ color: 'var(--color-ink-muted)' }}>Qty: <strong style={{ fontFamily: 'var(--font-mono)' }}>{po.reorderQty} units</strong></span>
-                {/* Estimated cost — success color (money) */}
                 <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, color: 'var(--color-success)' }}>₹{po.estimatedCost.toLocaleString('en-IN')}</span>
               </div>
             </div>
