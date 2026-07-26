@@ -1,8 +1,13 @@
 # BharatBiz AI 🇮🇳
 ### Autonomous MSME Business OS for India
 
+[![Live Demo](https://img.shields.io/badge/🌐%20Live%20Demo-bharatbiz.logiclane.online-0F6B5C?style=for-the-badge)](https://bharatbiz.logiclane.online/)
+[![GitHub](https://img.shields.io/badge/GitHub-PankajKumar--11%2FBharatBiz-181717?style=for-the-badge&logo=github)](https://github.com/PankajKumar-11/BharatBiz)
+
 > **Enterprise-grade POS, GST Compliance & Business OS**  
 > Giving 63 million Indian Kiranas and MSMEs the power of an AI-first accounting & billing platform.
+
+🔗 **Live App**: **[https://bharatbiz.logiclane.online](https://bharatbiz.logiclane.online/)**
 
 ---
 
@@ -88,6 +93,10 @@ BharatBiz uses **4 autonomous AI agents** orchestrated together:
 
 ## 🚀 Quick Start
 
+🔗 **Try the live app**: [https://bharatbiz.logiclane.online](https://bharatbiz.logiclane.online/)
+
+Or run locally:
+
 ```bash
 # Clone the repo
 git clone https://github.com/PankajKumar-11/BharatBiz.git
@@ -100,7 +109,7 @@ npm install
 npm run dev
 ```
 
-Open **http://localhost:3000** in your browser.
+Open **http://localhost:5173** in your browser.
 
 ---
 
@@ -175,5 +184,8 @@ src/
 
 ## 👤 License & Author
 
-**BharatBiz AI Team**  
+**BharatBiz AI** — Built by Pankaj Kumar  
 *"Giving every Kirana and MSME the power of an enterprise Business OS"*
+
+🔗 **Live App**: [https://bharatbiz.logiclane.online](https://bharatbiz.logiclane.online/)  
+📦 **GitHub**: [https://github.com/PankajKumar-11/BharatBiz](https://github.com/PankajKumar-11/BharatBiz)
