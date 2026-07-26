@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Bell, Terminal, Globe } from 'lucide-react';
+import { Bell, Terminal, Globe, Camera, Mic } from 'lucide-react';
 
 interface TopbarProps {
   activeTab: string;
@@ -9,6 +9,8 @@ interface TopbarProps {
   onToggleLanguage: () => void;
   onOpenAgentLogs: () => void;
   onOpenNotifications: () => void;
+  onOpenOcrModal: () => void;
+  onOpenVoiceModal: () => void;
 }
 
 const PAGE_META: Record<string, { en: string; hi: string; subEN: string; subHI: string }> = {
@@ -27,6 +29,8 @@ export const Topbar: React.FC<TopbarProps> = ({
   onToggleLanguage,
   onOpenAgentLogs,
   onOpenNotifications,
+  onOpenOcrModal,
+  onOpenVoiceModal,
 }) => {
   const meta = PAGE_META[activeTab] ?? PAGE_META.pos;
   const [isOnline, setIsOnline] = useState(navigator.onLine);
@@ -51,7 +55,51 @@ export const Topbar: React.FC<TopbarProps> = ({
       </div>
 
       <div className="topbar-actions">
-        {/* Language Toggle Button (Visible on Mobile & Desktop) */}
+        {/* Quick AI Action: Scan Receipt Photo */}
+        <button
+          onClick={onOpenOcrModal}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '.3rem',
+            padding: '.28rem .65rem',
+            borderRadius: 'var(--r-full)',
+            fontSize: 'var(--text-xs)',
+            fontWeight: 700,
+            border: '1px solid rgba(15,107,92,.25)',
+            background: 'var(--color-primary-tint)',
+            color: 'var(--color-primary)',
+            cursor: 'pointer',
+          }}
+          title="Scan Receipt Photo (रसीद फोटो स्कैन करें)"
+        >
+          <Camera size={13} color="var(--color-primary)" />
+          <span>OCR Scan</span>
+        </button>
+
+        {/* Quick AI Action: Voice Billing */}
+        <button
+          onClick={onOpenVoiceModal}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '.3rem',
+            padding: '.28rem .65rem',
+            borderRadius: 'var(--r-full)',
+            fontSize: 'var(--text-xs)',
+            fontWeight: 700,
+            border: '1px solid rgba(212,87,63,.25)',
+            background: 'var(--color-danger-tint)',
+            color: 'var(--color-danger)',
+            cursor: 'pointer',
+          }}
+          title="Voice Billing (आवाज़ से बिल बनाएं)"
+        >
+          <Mic size={13} color="var(--color-danger)" />
+          <span>Voice</span>
+        </button>
+
+        {/* Language Toggle Button */}
         <button
           onClick={onToggleLanguage}
           style={{
@@ -73,12 +121,6 @@ export const Topbar: React.FC<TopbarProps> = ({
           <span>{language === 'HI' ? 'English' : 'हिंदी'}</span>
         </button>
 
-        {/* Offline / Online indicator */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '.35rem', padding: '.28rem .65rem', borderRadius: 'var(--r-full)', fontSize: 'var(--text-xs)', fontWeight: 700, border: '1px solid', background: isOnline ? 'var(--color-success-tint)' : 'var(--color-danger-tint)', borderColor: isOnline ? 'rgba(62,139,92,.2)' : 'rgba(212,87,63,.2)', color: isOnline ? 'var(--color-success)' : 'var(--color-danger)' }}>
-          <span style={{ width: 7, height: 7, borderRadius: '50%', background: 'currentColor', display: 'inline-block' }} />
-          {isOnline ? 'Synced' : 'Offline'}
-        </div>
-
         {/* Agent Logs Trigger */}
         <button
           onClick={onOpenAgentLogs}
@@ -91,8 +133,8 @@ export const Topbar: React.FC<TopbarProps> = ({
             fontSize: 'var(--text-xs)',
             fontWeight: 700,
             border: '1px solid rgba(15,107,92,.2)',
-            background: 'var(--color-primary-tint)',
-            color: 'var(--color-primary)',
+            background: 'var(--color-surface-sub)',
+            color: 'var(--color-ink)',
             cursor: 'pointer',
           }}
           title="Click to view AI Agent Execution Logs"
@@ -100,12 +142,6 @@ export const Topbar: React.FC<TopbarProps> = ({
           <Terminal size={12} color="var(--color-primary)" />
           <span>Logs</span>
         </button>
-
-        {activeTab === 'pos' && cartCount > 0 && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: '.4rem', padding: '.3rem .7rem', background: 'var(--color-primary-tint)', border: '1px solid rgba(15,107,92,.2)', borderRadius: 'var(--r-full)', fontSize: 'var(--text-xs)', fontWeight: 700, color: 'var(--color-primary)' }}>
-            🛒 {cartCount}
-          </div>
-        )}
 
         {/* Notification Bell with Badge */}
         <button

@@ -169,6 +169,8 @@ export function App() {
             onToggleLanguage={() => setLanguage(l => l === 'HI' ? 'EN' : 'HI')}
             onOpenAgentLogs={() => setIsAgentLogsOpen(true)}
             onOpenNotifications={() => setIsNotificationsOpen(true)}
+            onOpenOcrModal={() => setIsOcrOpen(true)}
+            onOpenVoiceModal={() => setIsVoiceOpen(true)}
           />
 
           <div className="page-content">
