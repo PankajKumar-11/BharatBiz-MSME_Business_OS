@@ -36,28 +36,41 @@ export const InventoryManager: React.FC<InventoryManagerProps> = ({ catalogItems
 
       {/* Stock Table */}
       <div className="card" style={{ display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-        <div className="card-header">
-          <div>
-            <div className="card-title" style={{ display: 'flex', alignItems: 'center', gap: '.4rem' }}>
-              <Package size={16} color="var(--color-primary)" /> Stock Inventory & Reorder
+        <div className="card-header" style={{ flexDirection: 'column', alignItems: 'stretch', gap: '.65rem' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '.4rem' }}>
+            <div>
+              <div className="card-title" style={{ display: 'flex', alignItems: 'center', gap: '.4rem' }}>
+                <Package size={16} color="var(--color-primary)" /> Stock Inventory & Reorder
+              </div>
+              <div className="card-subtitle">AI monitors stock levels and triggers auto-purchase orders when below threshold</div>
             </div>
-            <div className="card-subtitle">AI monitors stock levels and triggers auto-purchase orders when below threshold</div>
+            <div style={{ display: 'flex', gap: '.4rem', alignItems: 'center' }}>
+              <button className="btn btn-ghost btn-sm" onClick={onOpenAddItemModal}>
+                <PackagePlus size={13} /> Add Product
+              </button>
+              <button className="btn btn-primary btn-sm" onClick={runAgent} disabled={isRunning}>
+                {isRunning
+                  ? <><RefreshCw size={12} className="spin" /> Scanning…</>
+                  : <><Sparkles size={12} /> Run AI Reorder Agent</>}
+              </button>
+            </div>
           </div>
+
           <div style={{ display: 'flex', gap: '.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
-            <div style={{ position: 'relative', width: '160px' }}>
+            <div style={{ position: 'relative', flex: 1, minWidth: '150px' }}>
               <Search size={13} style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: 'var(--color-ink-dim)' }} />
               <input
                 className="input"
                 value={search}
                 onChange={e => setSearch(e.target.value)}
-                placeholder="Search stock…"
-                style={{ paddingLeft: '2rem' }}
+                placeholder="Search inventory by item or HSN…"
+                style={{ paddingLeft: '2rem', width: '100%' }}
               />
             </div>
             <button
               onClick={() => setShowLowStockOnly(!showLowStockOnly)}
               style={{
-                padding: '.3rem .65rem',
+                padding: '.38rem .7rem',
                 borderRadius: 'var(--r-sm)',
                 fontSize: 'var(--text-xs)',
                 fontWeight: 600,
@@ -68,17 +81,10 @@ export const InventoryManager: React.FC<InventoryManagerProps> = ({ catalogItems
                 display: 'flex',
                 alignItems: 'center',
                 gap: '.3rem',
+                whiteSpace: 'nowrap',
               }}
             >
               <Filter size={11} /> Low Stock Only
-            </button>
-            <button className="btn btn-ghost btn-sm" onClick={onOpenAddItemModal}>
-              <PackagePlus size={13} /> Add Product
-            </button>
-            <button className="btn btn-primary btn-sm" onClick={runAgent} disabled={isRunning}>
-              {isRunning
-                ? <><RefreshCw size={12} className="spin" /> Scanning…</>
-                : <><Sparkles size={12} /> Run AI Reorder Agent</>}
             </button>
           </div>
         </div>

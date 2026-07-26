@@ -155,23 +155,25 @@ UPI      : 9876543210@paytm
 
       {/* ── Catalog ── */}
       <div className="card" style={{ display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-        <div className="card-header">
-          <div>
-            <div className="card-title">{t('Item Catalog', 'सामान कैटलॉग')}</div>
-            <div className="card-subtitle">{t('Click any item to add it to the current bill', 'सामान पर क्लिक करके बिल में जोड़ें')}</div>
-          </div>
-          <div style={{ display: 'flex', gap: '.4rem', alignItems: 'center' }}>
-            <button className="btn btn-ghost btn-sm" onClick={onOpenHistoryModal} style={{ fontSize: 'var(--text-xs)' }}>
-              <History size={13} color="var(--color-primary)" /> {t('Sales History', 'हालिया बिल')} ({recentBillsCount})
-            </button>
-            <button className="btn btn-primary btn-sm" onClick={onOpenAddItemModal} style={{ fontSize: 'var(--text-xs)' }}>
-              <PackagePlus size={13} /> {t('Add Product', 'नया सामान')}
-            </button>
-            <div style={{ position: 'relative', width: '160px' }}>
-              <Search size={13} style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: 'var(--color-ink-dim)' }} />
-              <input className="input" value={search} onChange={e => setSearch(e.target.value)}
-                placeholder={t('Search…', 'खोजें…')} style={{ paddingLeft: '2rem' }} />
+        <div className="card-header" style={{ flexDirection: 'column', alignItems: 'stretch', gap: '.65rem' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '.4rem' }}>
+            <div>
+              <div className="card-title">{t('Item Catalog', 'सामान कैटलॉग')}</div>
+              <div className="card-subtitle">{t('Click any item to add it to the current bill', 'सामान पर क्लिक करके बिल में जोड़ें')}</div>
             </div>
+            <div style={{ display: 'flex', gap: '.4rem', alignItems: 'center' }}>
+              <button className="btn btn-ghost btn-sm" onClick={onOpenHistoryModal} style={{ fontSize: 'var(--text-xs)' }}>
+                <History size={13} color="var(--color-primary)" /> {t('Sales History', 'हालिया बिल')} ({recentBillsCount})
+              </button>
+              <button className="btn btn-primary btn-sm" onClick={onOpenAddItemModal} style={{ fontSize: 'var(--text-xs)' }}>
+                <PackagePlus size={13} /> {t('Add Product', 'नया सामान')}
+              </button>
+            </div>
+          </div>
+          <div style={{ position: 'relative', width: '100%' }}>
+            <Search size={13} style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: 'var(--color-ink-dim)' }} />
+            <input className="input" value={search} onChange={e => setSearch(e.target.value)}
+              placeholder={t('Search catalog items…', 'सामान खोजें…')} style={{ paddingLeft: '2rem', width: '100%' }} />
           </div>
         </div>
 

@@ -13,6 +13,7 @@ import { RecentBillsModal, CompletedBillRecord } from './components/RecentBillsM
 import { SettingsModal } from './components/SettingsModal';
 import { HelpModal } from './components/HelpModal';
 import { AgentLogModal } from './components/AgentLogModal';
+import { NotificationsModal, SAMPLE_NOTIFICATIONS, StoreNotification } from './components/NotificationsModal';
 import { ToastProvider } from './components/ToastManager';
 import { CartItem } from './types/bharat';
 import { CENTRAL_INVENTORY, InventoryItem } from './data/inventoryData';
@@ -27,6 +28,8 @@ export function App() {
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isHelpOpen, setIsHelpOpen] = useState(false);
   const [isAgentLogsOpen, setIsAgentLogsOpen] = useState(false);
+  const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
+  const [notifications, setNotifications] = useState<StoreNotification[]>(SAMPLE_NOTIFICATIONS);
 
   // Store Settings State with LocalStorage persistence
   const [storeSettings, setStoreSettings] = useState(() => {
@@ -89,6 +92,12 @@ export function App() {
   useEffect(() => {
     localStorage.setItem('bharatbiz_recent_bills', JSON.stringify(recentBills));
   }, [recentBills]);
+
+  const unreadCount = notifications.filter(n => !n.read).length;
+
+  const handleMarkAllNotificationsRead = () => {
+    setNotifications(prev => prev.map(n => ({ ...n, read: true })));
+  };
 
   const handleRecordCompletedBill = (newBill: CompletedBillRecord) => {
     setRecentBills(prev => [newBill, ...prev]);
@@ -156,7 +165,9 @@ export function App() {
             activeTab={activeTab}
             language={language}
             cartCount={cartItems.length}
+            unreadNotificationsCount={unreadCount}
             onOpenAgentLogs={() => setIsAgentLogsOpen(true)}
+            onOpenNotifications={() => setIsNotificationsOpen(true)}
           />
 
           <div className="page-content">
@@ -206,6 +217,12 @@ export function App() {
 
         <HelpModal isOpen={isHelpOpen} onClose={() => setIsHelpOpen(false)} />
         <AgentLogModal isOpen={isAgentLogsOpen} onClose={() => setIsAgentLogsOpen(false)} />
+        <NotificationsModal
+          isOpen={isNotificationsOpen}
+          onClose={() => setIsNotificationsOpen(false)}
+          notifications={notifications}
+          onMarkAllRead={handleMarkAllNotificationsRead}
+        />
       </div>
     </ToastProvider>
   );

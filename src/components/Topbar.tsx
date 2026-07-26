@@ -5,7 +5,9 @@ interface TopbarProps {
   activeTab: string;
   language: 'HI' | 'EN';
   cartCount: number;
+  unreadNotificationsCount: number;
   onOpenAgentLogs: () => void;
+  onOpenNotifications: () => void;
 }
 
 const PAGE_META: Record<string, { en: string; hi: string; subEN: string; subHI: string }> = {
@@ -16,7 +18,14 @@ const PAGE_META: Record<string, { en: string; hi: string; subEN: string; subHI: 
   udhaar:      { en: 'Udhaar Ledger — Credit Management',        hi: 'उधार खाता — क्रेडिट प्रबंधन',   subEN: 'Track customer dues and send WhatsApp payment reminders',         subHI: 'ग्राहक बकाया ट्रैक करें और व्हाट्सएप रिमाइंडर भेजें' },
 };
 
-export const Topbar: React.FC<TopbarProps> = ({ activeTab, language, cartCount, onOpenAgentLogs }) => {
+export const Topbar: React.FC<TopbarProps> = ({
+  activeTab,
+  language,
+  cartCount,
+  unreadNotificationsCount,
+  onOpenAgentLogs,
+  onOpenNotifications,
+}) => {
   const meta = PAGE_META[activeTab] ?? PAGE_META.pos;
   const [isOnline, setIsOnline] = useState(navigator.onLine);
 
@@ -73,7 +82,39 @@ export const Topbar: React.FC<TopbarProps> = ({ activeTab, language, cartCount, 
             🛒 {cartCount} {cartCount === 1 ? 'item' : 'items'}
           </div>
         )}
-        <button className="btn btn-ghost btn-sm"><Bell size={14} /></button>
+
+        {/* Notification Bell with Badge */}
+        <button
+          className="btn btn-ghost btn-sm"
+          onClick={onOpenNotifications}
+          style={{ position: 'relative' }}
+          title="Store Alerts & Notifications"
+        >
+          <Bell size={14} />
+          {unreadNotificationsCount > 0 && (
+            <span
+              style={{
+                position: 'absolute',
+                top: '-2px',
+                right: '-2px',
+                width: '15px',
+                height: '15px',
+                borderRadius: '50%',
+                background: 'var(--color-danger)',
+                color: '#fff',
+                fontSize: '9px',
+                fontWeight: 800,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                boxShadow: '0 0 4px rgba(212,87,63,.5)',
+              }}
+            >
+              {unreadNotificationsCount}
+            </span>
+          )}
+        </button>
+
         <div style={{ width: '30px', height: '30px', borderRadius: '50%', background: 'var(--color-primary)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: 'var(--text-sm)', fontFamily: 'var(--font-display)' }}>
           G
         </div>
