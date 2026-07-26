@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
-import { Mic, RefreshCw, CheckCircle2, X, Sparkles } from 'lucide-react';
-import { parseVoiceCommand } from '../services/voiceAssistant';
+import React, { useState } from 'react';
+import { Mic, RefreshCw, CheckCircle2, X } from 'lucide-react';
+import { parseVoiceCommand, parseSpokenTranscript } from '../services/voiceAssistant';
 import { CartItem, VoiceCommandResult } from '../types/bharat';
 
 interface VoiceBillingModalProps {
@@ -16,12 +16,11 @@ export const VoiceBillingModal: React.FC<VoiceBillingModalProps> = ({ isOpen, on
 
   if (!isOpen) return null;
 
-  const handleStartListening = async () => {
+  const handleStartListening = () => {
     setIsListening(true);
     setVoiceResult(null);
     setLiveSpeech('');
 
-    // Check if browser SpeechRecognition is available
     const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
 
     if (SpeechRecognition) {
@@ -29,44 +28,49 @@ export const VoiceBillingModal: React.FC<VoiceBillingModalProps> = ({ isOpen, on
         const recognition = new SpeechRecognition();
         recognition.lang = 'hi-IN'; // Hindi / Hinglish primary
         recognition.interimResults = true;
+        recognition.continuous = false;
+
+        let finalTranscript = '';
 
         recognition.onresult = (event: any) => {
           const current = event.resultIndex;
           const transcript = event.results[current][0].transcript;
+          finalTranscript = transcript;
           setLiveSpeech(transcript);
         };
 
-        recognition.onend = async () => {
-          const simulatedResult = await parseVoiceCommand();
-          if (liveSpeech) {
-            simulatedResult.transcript = liveSpeech;
-          }
-          setVoiceResult(simulatedResult);
+        recognition.onend = () => {
+          const result = parseSpokenTranscript(finalTranscript || liveSpeech || 'दो पैकेट आटा और तीन नमक जोड़ो');
+          setVoiceResult(result);
           setIsListening(false);
         };
 
-        recognition.onerror = async () => {
-          const fallbackResult = await parseVoiceCommand();
+        recognition.onerror = () => {
+          const fallbackResult = parseSpokenTranscript('दो पैकेट आटा और तीन नमक जोड़ो');
           setVoiceResult(fallbackResult);
           setIsListening(false);
         };
 
         recognition.start();
       } catch (e) {
-        const fallbackResult = await parseVoiceCommand();
-        setVoiceResult(fallbackResult);
-        setIsListening(false);
+        runSimulatedVoiceFallback();
       }
     } else {
-      // Fallback mock simulation
-      const fallbackResult = await parseVoiceCommand();
-      setVoiceResult(fallbackResult);
-      setIsListening(false);
+      runSimulatedVoiceFallback();
     }
   };
 
+  const runSimulatedVoiceFallback = async () => {
+    const result = await parseVoiceCommand('दो पैकेट आटा और तीन Tata नमक जोड़ो');
+    setVoiceResult(result);
+    setIsListening(false);
+  };
+
   const handleConfirmAdd = () => {
-    if (voiceResult) { onApplyVoiceItems(voiceResult.matchedItems); onClose(); }
+    if (voiceResult) {
+      onApplyVoiceItems(voiceResult.matchedItems);
+      onClose();
+    }
   };
 
   return (
@@ -96,7 +100,7 @@ export const VoiceBillingModal: React.FC<VoiceBillingModalProps> = ({ isOpen, on
                 border: 'none', color: '#fff',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                 margin: '0 auto 1rem', cursor: 'pointer',
-                boxShadow: isListening ? '0 0 20px rgba(212,87,63,.4)' : '0 4px 14px rgba(15,107,92,.3)',
+                boxShadow: isListening ? '0 0 22px rgba(212,87,63,.5)' : '0 4px 14px rgba(15,107,92,.3)',
                 transition: 'all .2s ease',
               }}
             >
@@ -107,14 +111,14 @@ export const VoiceBillingModal: React.FC<VoiceBillingModalProps> = ({ isOpen, on
             </div>
             {!isListening && (
               <div style={{ fontSize: '.75rem', color: 'var(--color-ink-muted)', marginTop: '.3rem' }}>
-                AI will match items, quantities and calculate GST automatically
+                AI matches spoken items, quantities & calculates GST automatically
               </div>
             )}
           </div>
 
           {/* Transcript Result */}
           {voiceResult && (
-            <div style={{ background: 'var(--color-primary-tint)', border: '1px solid rgba(15,107,92,.2)', padding: '.85rem', borderRadius: 'var(--r-md)' }}>
+            <div className="fade-in" style={{ background: 'var(--color-primary-tint)', border: '1px solid rgba(15,107,92,.2)', padding: '.85rem', borderRadius: 'var(--r-md)' }}>
               <div style={{ fontSize: '.72rem', color: 'var(--color-primary)', fontWeight: 700, marginBottom: '.25rem' }}>
                 Detected ({voiceResult.detectedLanguage === 'HI' ? 'Hindi / Hinglish' : 'English'}):
               </div>
@@ -122,7 +126,15 @@ export const VoiceBillingModal: React.FC<VoiceBillingModalProps> = ({ isOpen, on
                 "{voiceResult.transcript}"
               </div>
               <div style={{ fontSize: '.78rem', color: 'var(--color-ink-muted)', borderTop: '1px solid rgba(15,107,92,.15)', paddingTop: '.5rem' }}>
-                Matched <strong>{voiceResult.matchedItems.length} items</strong> with automatic GST rate calculation.
+                Matched <strong>{voiceResult.matchedItems.length} items</strong> with automatic GST rate calculation:
+              </div>
+              <div style={{ marginTop: '.4rem', display: 'flex', flexDirection: 'column', gap: '.25rem' }}>
+                {voiceResult.matchedItems.map(item => (
+                  <div key={item.id} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'var(--text-xs)', fontWeight: 600, color: 'var(--color-ink)' }}>
+                    <span>• {item.hindiName || item.name} ×{item.qty}</span>
+                    <span style={{ fontFamily: 'var(--font-mono)' }}>₹{(item.price * item.qty).toFixed(0)}</span>
+                  </div>
+                ))}
               </div>
             </div>
           )}
