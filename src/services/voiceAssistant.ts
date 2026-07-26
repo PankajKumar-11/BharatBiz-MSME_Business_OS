@@ -28,7 +28,7 @@ export const parseSpokenTranscript = (spokenText: string): VoiceCommandResult =>
         { ...CENTRAL_INVENTORY[0], qty: 2 },
         { ...CENTRAL_INVENTORY[2], qty: 3 },
       ],
-      confidence: 0.96,
+      intent: 'ADD_TO_CART',
     };
   }
 
@@ -80,7 +80,7 @@ export const parseSpokenTranscript = (spokenText: string): VoiceCommandResult =>
     transcript: spokenText,
     detectedLanguage: isHindi ? 'HI' : 'EN',
     matchedItems,
-    confidence: 0.94,
+    intent: 'ADD_TO_CART',
   };
 };
 
