@@ -55,8 +55,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
     <aside className="sidebar">
       {/* Brand */}
       <div className="sidebar-brand">
-        <div className="sidebar-logo" style={{ width: 32, height: 32, borderRadius: 8, overflow: 'hidden' }}>
-          <img src="/favicon.png" alt="BharatBiz" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+        <div className="sidebar-logo" style={{ width: 34, height: 34, borderRadius: 8, overflow: 'hidden', flexShrink: 0, border: '1px solid rgba(255,255,255,.15)' }}>
+          <img src="/favicon.png" alt="BharatBiz AI Logo" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
         </div>
         <div>
           <div className="sidebar-name">BharatBiz</div>
