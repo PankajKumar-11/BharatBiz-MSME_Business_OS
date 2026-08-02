@@ -12,7 +12,7 @@
 |------|------|
 | Live App | https://bharatbiz.logiclane.online |
 | GitHub Repo | https://github.com/PankajKumar-11/BharatBiz |
-| Project Description (Google Doc) | *(paste your Google Doc link here after creating it)* |
+| Project Description (Google Doc) | https://docs.google.com/document/d/1nJsICAUFinqhubdJcNbzh1VqOJ6IAqGZYr2SwrV17bc/edit?usp=sharing |
 | Demo Video | *(paste your video link here after recording)* |
 
 ---
