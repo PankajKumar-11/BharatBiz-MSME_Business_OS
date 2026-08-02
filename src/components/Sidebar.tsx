@@ -25,14 +25,11 @@ const NAV = [
   { id: 'udhaar',    icon: BookOpen,      labelHI: 'उधार खाता',            labelEN: 'Udhaar Ledger'       },
 ];
 
-/* Inline SVG logo mark — ledger lines + awning + red dot */
 const LogoMark = () => (
   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-    {/* Awning / ledger lines */}
     <rect x="3"  y="7"  width="18" height="2.2" rx="1.1" fill="white"/>
     <rect x="3"  y="11.4" width="14" height="2"   rx="1"   fill="rgba(255,255,255,.75)"/>
     <rect x="3"  y="15.4" width="10" height="2"   rx="1"   fill="rgba(255,255,255,.5)"/>
-    {/* Dot — agent-verified / reconciled */}
     <circle cx="19" cy="16.4" r="2.5" fill="#D4573F"/>
   </svg>
 );
@@ -53,7 +50,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   return (
     <aside className="sidebar">
-      {/* Brand */}
+
       <div className="sidebar-brand">
         <div className="sidebar-logo" style={{ width: 34, height: 34, borderRadius: 8, overflow: 'hidden', flexShrink: 0, border: '1px solid rgba(255,255,255,.15)' }}>
           <img src="/favicon.png" alt="BharatBiz AI Logo" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
@@ -64,7 +61,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </div>
       </div>
 
-      {/* Store chip */}
+
       <div className="store-chip" onClick={onOpenSettingsModal} style={{ cursor: 'pointer' }} title="Click to edit Store Settings">
         <div className="store-chip-name" style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{storeName}</div>
         <div className="store-chip-meta">
@@ -73,7 +70,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </div>
       </div>
 
-      {/* AI Agent Actions */}
+
       <div className="sidebar-actions">
         <button className="btn btn-sidebar btn-full btn-sm" onClick={onOpenOcrModal}>
           <Camera size={14} />
@@ -85,7 +82,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </button>
       </div>
 
-      {/* Nav */}
+
       <nav className="sidebar-nav">
         <div className="nav-label">Navigation</div>
         {NAV.map(({ id, icon: Icon, labelHI, labelEN }) => (
@@ -100,7 +97,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         ))}
       </nav>
 
-      {/* Bottom */}
+
       <div className="sidebar-bottom">
         <button
           className="btn btn-sidebar btn-full btn-sm"

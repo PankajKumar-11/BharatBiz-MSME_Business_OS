@@ -31,7 +31,6 @@ export function App() {
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const [notifications, setNotifications] = useState<StoreNotification[]>(SAMPLE_NOTIFICATIONS);
 
-  // Store Settings State with LocalStorage persistence
   const [storeSettings, setStoreSettings] = useState(() => {
     const saved = localStorage.getItem('bharatbiz_store_settings');
     return saved ? JSON.parse(saved) : {
@@ -42,13 +41,11 @@ export function App() {
     };
   });
 
-  // Central Inventory catalog state with LocalStorage persistence
   const [catalogItems, setCatalogItems] = useState<InventoryItem[]>(() => {
     const saved = localStorage.getItem('bharatbiz_catalog_items');
     return saved ? JSON.parse(saved) : CENTRAL_INVENTORY;
   });
 
-  // Today's completed sales history state with LocalStorage persistence
   const [recentBills, setRecentBills] = useState<CompletedBillRecord[]>(() => {
     const saved = localStorage.getItem('bharatbiz_recent_bills');
     return saved ? JSON.parse(saved) : [
@@ -73,14 +70,12 @@ export function App() {
     ];
   });
 
-  // Initialize cart with initial items
   const [cartItems, setCartItems] = useState<CartItem[]>([
     { ...CENTRAL_INVENTORY[0], qty: 2 },
     { ...CENTRAL_INVENTORY[2], qty: 3 },
     { ...CENTRAL_INVENTORY[1], qty: 1 },
   ]);
 
-  // Persist state updates to LocalStorage
   useEffect(() => {
     localStorage.setItem('bharatbiz_store_settings', JSON.stringify(storeSettings));
   }, [storeSettings]);
