@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { LoadingScreen } from './components/LoadingScreen';
 import { Sidebar } from './components/Sidebar';
 import { Topbar } from './components/Topbar';
 import { POSBilling } from './components/POSBilling';
@@ -19,6 +20,7 @@ import { CartItem } from './types/bharat';
 import { CENTRAL_INVENTORY, InventoryItem } from './data/inventoryData';
 
 export function App() {
+  const [isLoading, setIsLoading] = useState(true);
   const [language, setLanguage] = useState<'HI' | 'EN'>('HI');
   const [activeTab, setActiveTab] = useState('pos');
   const [isOcrOpen, setIsOcrOpen] = useState(false);
@@ -141,7 +143,8 @@ export function App() {
 
   return (
     <ToastProvider>
-      <div className="app-shell">
+      {isLoading && <LoadingScreen onComplete={() => setIsLoading(false)} />}
+      <div className="app-shell" style={{ opacity: isLoading ? 0 : 1, transition: 'opacity 0.4s ease' }}>
         <Sidebar
           language={language}
           onToggleLanguage={() => setLanguage(l => l === 'HI' ? 'EN' : 'HI')}
